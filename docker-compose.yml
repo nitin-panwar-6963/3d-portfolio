@@ -1,0 +1,25 @@
+services:
+  portfolio:
+    build: .
+    image: nitinpanwar6963/portfolio:latest
+    container_name: portfolio
+    ports:
+      - "3000:3000"
+    environment:
+      # needed only for the contact form (Resend)
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+    restart: unless-stopped
+
+  portfolio-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    environment:
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
