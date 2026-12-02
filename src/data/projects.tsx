@@ -201,8 +201,8 @@ const projects: Project[] = [
         PROJECT_SKILLS.yolo,
       ],
     },
-    live: GH,
-    github: GH,
+    live: `${GH}/hazardlens`,
+    github: `${GH}/hazardlens`,
     get content() {
       return (
         <div>
@@ -219,8 +219,8 @@ const projects: Project[] = [
           </TypographyP>
           <ProjectsLinks
             links={[
-              { label: "HazardLens Repo", href: GH },
-              { label: "Terraform / Ansible Repo", href: GH },
+              { label: "HazardLens Repo", href: `${GH}/hazardlens` },
+              { label: "Terraform / Ansible Repo", href: `${GH}/hazardlens-terraform-ansible` },
             ]}
           />
           <TypographyH3 className="my-4 mt-8">Application</TypographyH3>
