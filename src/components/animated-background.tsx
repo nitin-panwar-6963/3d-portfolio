@@ -34,9 +34,9 @@ const CATEGORIES = [
 ];
 const EXTENT = 5.4; // half-height of the tree incl. ground, used to keep it on screen
 const TREE_OFFSET = new THREE.Vector3(0.45, -1.0, 0);
-const GRAVITY = 1.0; // slow, floaty fall (lower = slower)
-const MAX_FALL = 1.6; // top falling speed
-const hangTime = () => 14 + Math.random() * 30; // seconds a fruit stays on the tree (lower = more drops)
+const GRAVITY = 1.8; // slow, floaty fall (lower = slower)
+const MAX_FALL = 2.8; // top falling speed
+const hangTime = () => 25 + Math.random() * 55; // seconds a fruit stays on the tree (lower = more drops)
 
 const fixColor = (c: string) => (c.toLowerCase() === "#000000" ? "#e5e7eb" : c);
 const luminance = (hex: string) => {
