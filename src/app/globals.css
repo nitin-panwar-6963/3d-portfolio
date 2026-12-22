@@ -121,3 +121,57 @@ html:not(.dark) body {
 }
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 2147483646; }
+
+/* Docker images section: whale, containers and sea */
+:root {
+  --whale: #1d74e8;
+  --whale-belly: #dbeeff;
+  --wave-back: rgb(56 189 248 / 0.4);
+  --wave-mid: rgb(14 150 215 / 0.6);
+  --wave-front: rgb(29 100 200 / 0.82);
+  --wave-crest: rgb(255 255 255 / 0.85);
+}
+.dark {
+  --whale: #1860c4;
+  --whale-belly: #9cc4ea;
+  --wave-back: rgb(14 116 144 / 0.35);
+  --wave-mid: rgb(12 74 110 / 0.65);
+  --wave-front: rgb(8 40 82 / 0.9);
+  --wave-crest: rgb(125 211 252 / 0.55);
+}
+
+.docker-ship {
+  animation: docker-bob 4.5s ease-in-out infinite alternate;
+}
+.docker-ship:hover,
+.docker-ship:focus-within {
+  animation-play-state: paused;
+}
+.docker-container {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.08) 0 6px, rgb(0 0 0 / 0.12) 6px 12px),
+    var(--tint);
+}
+.docker-sea {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.docker-wave {
+  animation: docker-wave linear infinite;
+}
+
+@keyframes docker-bob {
+  from { transform: translateY(3px) rotate(-1deg); }
+  to { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes docker-wave {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docker-ship,
+  .docker-wave {
+    animation: none;
+  }
+}
+
