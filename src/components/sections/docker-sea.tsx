@@ -150,6 +150,9 @@ export default function Sea({ front = false, shipRef }: { front?: boolean; shipR
     if (!canvas) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = canvas.getContext("webgl");
+    // phones and tablets: the sea shader is heavy, so draw fewer pixels at about 30 fps
+    const light = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    let painted = 0;
 
     const program = gl?.createProgram() ?? null;
     const buffer = gl?.createBuffer() ?? null;
@@ -226,7 +229,9 @@ export default function Sea({ front = false, shipRef }: { front?: boolean; shipR
       }
 
       if (!gl || !program) return;
-      const dpr = Math.min(window.devicePixelRatio, 1.25);
+      if (light && ms - painted < 30) return;
+      painted = ms;
+      const dpr = Math.min(window.devicePixelRatio, light ? 0.75 : 1.25);
       if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
@@ -270,3 +275,4 @@ export default function Sea({ front = false, shipRef }: { front?: boolean; shipR
     />
   );
 }
+
