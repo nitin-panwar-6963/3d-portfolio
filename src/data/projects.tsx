@@ -1,3 +1,4 @@
+import RoadGuardCarousel from "@/components/roadguard-carousel";
 import { Button } from "@/components/ui/button";
 import { TypographyH3, TypographyP } from "@/components/ui/typography";
 import { ArrowUpRight, Mail } from "lucide-react";
@@ -19,6 +20,21 @@ import { TbShieldCheck } from "react-icons/tb";
 
 const BASE_PATH = "/assets/projects-screenshots";
 const GH = "https://github.com/nitin-panwar-6963";
+
+
+const ROADGUARD_SLIDES = [
+  { file: "cover.png", alt: "Azure DevOps architecture diagram" },
+  { file: "terraform-apply.png", alt: "Terraform apply output" },
+  { file: "ansible-deploy.png", alt: "Ansible playbook recap" },
+  { file: "ci-cd.png", alt: "GitHub Actions Docker workflow success" },
+  { file: "azure-vm.png", alt: "Azure virtual machine running" },
+  { file: "azure-vnet.png", alt: "Azure VNet, Subnets, NIC and Route Table" },
+  { file: "live-detection.png", alt: "Live detection screen" },
+].map(({ file, alt }) => ({
+  src: `${BASE_PATH}/roadguard-ai/${file}`,
+  alt
+}));
+
 
 type ProjectLink = { label: string; href: string };
 
@@ -116,7 +132,7 @@ const projects: Project[] = [
     category: "DevOps & IaC",
     title: "RoadGuard AI",
     src: `${BASE_PATH}/roadguard-ai/cover.png`,
-    screenshots: ["cover.png"],
+    screenshots: ROADGUARD_SLIDES.map((slide) => slide.src.split("/").pop()!),
     skills: {
       frontend: [
         PROJECT_SKILLS.jenkins,
@@ -139,6 +155,7 @@ const projects: Project[] = [
           <TypographyP className="font-mono text-2xl text-center">
             Cloud-Native DevOps &amp; IaC Platform
           </TypographyP>
+          <RoadGuardCarousel slides={ROADGUARD_SLIDES} />
           <PipelineFlow
             steps={["GitHub", "Jenkins", "Docker Hub", "Kubernetes"]}
           />
@@ -308,3 +325,4 @@ const projects: Project[] = [
 ];
 
 export default projects;
+
