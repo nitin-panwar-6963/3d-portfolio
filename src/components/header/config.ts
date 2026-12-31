@@ -21,6 +21,11 @@ const links: Link[] = [
     href: '/#projects',
     thumbnail: '/assets/nav-link-previews/projects.png'
   },
+  {
+    title: 'GitHub',
+    href: '/#github',
+    thumbnail: '/assets/nav-link-previews/projects.png'
+  },
   // {
   //   title: 'Skills',
   //   href: '/skills',
