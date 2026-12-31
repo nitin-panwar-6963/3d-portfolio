@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import RoadGuardZoom from "./roadguard-zoom";
 
 export type CarouselSlide = { src: string; alt: string };
 
@@ -17,6 +18,8 @@ const RoadGuardCarousel = ({ slides }: { slides: CarouselSlide[] }) => {
   const [index, setIndex] = useState(0);
   // Images that fail to load are left out instead of showing a broken slide
   const [missing, setMissing] = useState<string[]>([]);
+  const [zoomed, setZoomed] = useState(false);
+  const closeZoom = useCallback(() => setZoomed(false), []);
   const start = useRef<{ x: number; y: number } | null>(null);
 
   const visible = slides.filter((slide) => !missing.includes(slide.src));
@@ -55,6 +58,8 @@ const RoadGuardCarousel = ({ slides }: { slides: CarouselSlide[] }) => {
     start.current = null;
     if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
       step(dx < 0 ? 1 : -1);
+    } else if (Math.hypot(dx, dy) < 8) {
+      setZoomed(true); // a tap or click, not a swipe
     }
   };
 
@@ -68,9 +73,9 @@ const RoadGuardCarousel = ({ slides }: { slides: CarouselSlide[] }) => {
       className="my-6 w-full rounded-2xl bg-neutral-950 p-3 md:p-5"
     >
       {/* Frame with offset shadow */}
-      <div className="mr-2 overflow-hidden rounded-xl border border-neutral-700 bg-black shadow-[8px_8px_0_0_rgba(255,255,255,0.12)]">
+      <div className="relative mr-2 overflow-hidden rounded-xl border border-neutral-700 bg-black shadow-[8px_8px_0_0_rgba(255,255,255,0.12)]">
         <div
-          className="flex cursor-grab touch-pan-y select-none transition-transform duration-500 ease-out active:cursor-grabbing motion-reduce:transition-none"
+          className="flex cursor-zoom-in touch-pan-y select-none transition-transform duration-500 ease-out motion-reduce:transition-none"
           style={{ transform: `translateX(-${active * 100}%)` }}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
@@ -100,6 +105,14 @@ const RoadGuardCarousel = ({ slides }: { slides: CarouselSlide[] }) => {
             </div>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setZoomed(true)}
+          aria-label="Zoom image"
+          className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <ZoomIn className="h-4 w-4" />
+        </button>
       </div>
 
       {/* Bottom navigation */}
@@ -130,6 +143,8 @@ const RoadGuardCarousel = ({ slides }: { slides: CarouselSlide[] }) => {
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
+
+      <RoadGuardZoom slide={visible[active]} open={zoomed} onClose={closeZoom} onStep={step} />
     </div>
   );
 };
