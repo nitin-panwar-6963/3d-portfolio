@@ -10,6 +10,7 @@ import ProjectsSection from "@/components/sections/projects";
 import DockerImagesSection from "@/components/sections/docker-images";
 import ContactSection from "@/components/sections/contact";
 import HeroSection from "@/components/sections/hero";
+import GithubContributionsSection from "@/components/sections/github-contributions";
 
 function MainPage() {
   return (
@@ -21,6 +22,7 @@ function MainPage() {
         <ExperienceSection />
         <ProjectsSection />
         <DockerImagesSection />
+        <GithubContributionsSection />
         <ContactSection />
       </main>
     </SmoothScroll>
