@@ -16,7 +16,7 @@ const COLORS = [
   "bg-emerald-600 dark:bg-emerald-500",
   "bg-emerald-800 dark:bg-emerald-300",
 ];
-const CELL = "h-3 w-3 rounded-[3px]";
+const CELL = "h-[18px] w-[18px] rounded-[4px]";
 
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
@@ -36,46 +36,6 @@ const monthLabels = (weeks: Day[][]) => {
     return name === names[2] ? name : ""; // avoid overlapping labels at the left edge
   });
 };
-
-// The snake walks to the nearest remaining contribution, one cell per step.
-const snakePath = (levels: number[]) => {
-  const left = new Set(levels.flatMap((level, n) => (level > 0 ? [n] : [])));
-  const path: number[] = [];
-  let col = 0;
-  let row = 0;
-  const distance = (n: number) => Math.abs(Math.floor(n / 7) - col) + Math.abs((n % 7) - row);
-  while (left.size) {
-    const target = Array.from(left).reduce((a, b) => (distance(b) < distance(a) ? b : a));
-    while (col * 7 + row !== target) {
-      const goal = Math.floor(target / 7);
-      if (col !== goal) col += Math.sign(goal - col);
-      else row += Math.sign((target % 7) - row);
-      path.push(col * 7 + row);
-      left.delete(col * 7 + row);
-    }
-    left.delete(target);
-  }
-  return path;
-};
-
-const LENGTH = 4;
-
-function useSnake(levels: number[]) {
-  const path = useMemo(() => snakePath(levels), [levels]);
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    setStep(0);
-    if (!path.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => setStep((s) => (s + 1) % (path.length + LENGTH + 10)), 150);
-    return () => clearInterval(timer);
-  }, [path]);
-
-  return {
-    body: path.slice(Math.max(0, step - LENGTH), step), // tail first, head last
-    eaten: new Set(path.slice(0, step)),
-  };
-}
 
 export default function GithubContributionsSection({ year }: { year?: number }) {
   const [data, setData] = useState<Data | null>(null);
@@ -135,11 +95,6 @@ export default function GithubContributionsSection({ year }: { year?: number }) 
 
   const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
   const cells: (Day | null)[] = [...Array(offset).fill(null), ...days];
-  const levels = useMemo(() => {
-    const pad = days.length ? new Date(days[0].date).getUTCDay() : 0;
-    return [...Array<number>(pad).fill(0), ...days.map((d) => d.level)];
-  }, [days]);
-  const snake = useSnake(levels);
   const empty = data !== null && data.total === 0;
 
   return (
@@ -148,7 +103,7 @@ export default function GithubContributionsSection({ year }: { year?: number }) 
 
       <div
         ref={cardRef}
-        className="pointer-events-auto relative mx-auto w-full max-w-4xl rounded-2xl border-2 border-slate-900 bg-white/95 p-5 font-sans text-slate-900 shadow-[6px_6px_0_#0f172a] backdrop-blur dark:border-white/20 dark:bg-slate-950/85 dark:text-slate-100 dark:shadow-[0_0_40px_-8px_rgba(52,211,153,0.3)] md:p-8"
+        className="pointer-events-auto relative mx-auto w-full max-w-7xl rounded-2xl border-2 border-slate-900 bg-white/95 p-5 font-sans text-slate-900 shadow-[6px_6px_0_#0f172a] backdrop-blur dark:border-white/20 dark:bg-slate-950/85 dark:text-slate-100 dark:shadow-[0_0_40px_-8px_rgba(52,211,153,0.3)] md:p-8"
       >
         {error ? (
           <div role="alert" className="py-8 text-center">
@@ -160,7 +115,7 @@ export default function GithubContributionsSection({ year }: { year?: number }) 
         ) : !data ? (
           <div role="status" aria-label="Loading contributions" className="animate-pulse space-y-4">
             <div className="h-6 w-64 max-w-full rounded bg-slate-200 dark:bg-white/10" />
-            <div className="h-[121px] rounded bg-slate-200 dark:bg-white/10" />
+            <div className="h-[171px] rounded bg-slate-200 dark:bg-white/10" />
             <div className="h-4 w-40 rounded bg-slate-200 dark:bg-white/10" />
           </div>
         ) : (
@@ -185,16 +140,16 @@ export default function GithubContributionsSection({ year }: { year?: number }) 
               <div className="mx-auto w-max text-xs text-slate-500 dark:text-slate-400">
                 <div className="ml-9 flex h-5 gap-[3px]">
                   {monthLabels(data.weeks).map((label, i) => (
-                    <span key={i} className="w-3 whitespace-nowrap">{label}</span>
+                    <span key={i} className="w-[18px] whitespace-nowrap">{label}</span>
                   ))}
                 </div>
                 <div className="flex">
-                  <div className="grid w-9 grid-rows-[repeat(7,12px)] gap-[3px] leading-3">
+                  <div className="grid w-9 grid-rows-[repeat(7,18px)] gap-[3px] leading-[18px]">
                     <span className="row-start-2">Mon</span>
                     <span className="row-start-4">Wed</span>
                     <span className="row-start-6">Fri</span>
                   </div>
-                  <div className="relative grid grid-flow-col grid-rows-[repeat(7,12px)] gap-[3px]">
+                  <div className="grid grid-flow-col grid-rows-[repeat(7,18px)] gap-[3px]">
                     {cells.map((day, n) => {
                       const i = n - offset;
                       return day ? (
@@ -209,24 +164,12 @@ export default function GithubContributionsSection({ year }: { year?: number }) 
                           onClick={(e) => show(e.currentTarget, day)}
                           onBlur={() => setTip(null)}
                           onKeyDown={(e) => onKeyDown(e, i)}
-                          className={cn(CELL, COLORS[snake.eaten.has(n) ? 0 : day.level], "hover:ring-1 hover:ring-current focus-visible:ring-2 focus-visible:ring-current")}
+                          className={cn(CELL, COLORS[day.level], "hover:ring-1 hover:ring-current focus-visible:ring-2 focus-visible:ring-current")}
                         />
                       ) : (
                         <span key={`pad-${n}`} className={CELL} />
                       );
                     })}
-                    {snake.body.map((n, i) => (
-                      <div
-                        key={i}
-                        aria-hidden="true"
-                        style={{
-                          left: Math.floor(n / 7) * 15,
-                          top: (n % 7) * 15,
-                          opacity: (i + 1) / snake.body.length,
-                        }}
-                        className={cn(CELL, "pointer-events-none absolute bg-violet-500 transition-all duration-100 ease-linear dark:bg-violet-400")}
-                      />
-                    ))}
                   </div>
                 </div>
               </div>
